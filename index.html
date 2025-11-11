@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lector QR con Cámara</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h2>📷 Escáner QR desde tu cámara</h2>
+  <video id="video" autoplay></video>
+  <canvas id="canvas" hidden></canvas>
+  <button id="start">Iniciar cámara</button>
+
+  <div id="output">Esperando código...</div>
+
+  <h3>Detalle del producto</h3>
+  <div id="producto-detalle" class="producto-card">
+    <div><strong>Código:</strong> <span id="prod-codigo"></span></div>
+    <div><strong>Descripción:</strong> <span id="prod-descripcion"></span></div>
+    <div><strong>Unidad:</strong> <span id="prod-unidad"></span></div>
+    <div>
+      <label>Cantidad: <input type="number" id="prod-cantidad" min="1" value="1"></label>
+    </div>
+    <div>
+      <label>Precio: <input type="number" id="prod-precio" min="0" step="0.01" value="0.00"></label>
+    </div>
+    <button id="agregar-btn">➕ Agregar a lista</button>
+  </div>
+
+  <h3>Lista en memoria</h3>
+  <table id="lista-tabla">
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Descripción</th>
+        <th>Unidad</th>
+        <th>Cantidad</th>
+        <th>Precio</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- Librería jsQR -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.19.1/umd/index.min.js"></script>
+   <script src="script.js"></script>
+  
+
+</body>
+</html>
