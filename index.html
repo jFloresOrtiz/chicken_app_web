@@ -3,53 +3,123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lector QR con Cámara</title>
-  <link rel="stylesheet" href="style.css">
+  <title>📦 Lector QR y Buscador de Productos</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Estilos opcionales -->
+  <style>
+    body {
+      background-color: #f8f9fa;
+      padding: 20px;
+    }
+
+    #video {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 10px;
+      border: 3px solid #0d6efd;
+      display: block;
+      margin: 0 auto 15px;
+    }
+
+    #output {
+      text-align: center;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+
+    .producto-card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+    }
+
+    table {
+      background: white;
+    }
+  </style>
 </head>
+
 <body>
-  <h2>📷 Escáner QR desde tu cámara</h2>
-  <video id="video" autoplay></video>
-  <canvas id="canvas" hidden></canvas>
-  <button id="start">Iniciar cámara</button>
-  <button id="toggle-camera">🔄 Cambiar cámara</button>
-  <button id="stop-camera">⏹ Apagar cámara</button>
+  <div class="container">
+    <h2 class="text-center mb-4">📷 Escáner QR y Buscador de Productos</h2>
 
-  <div id="output">Esperando código...</div>
+    <!-- Cámara -->
+    <div class="text-center mb-3">
+      <video id="video" autoplay></video>
+      <canvas id="canvas" hidden></canvas>
 
-  <h3>Detalle del producto</h3>
-  <div id="producto-detalle" class="producto-card">
-    <div><strong>Código:</strong> <span id="prod-codigo"></span></div>
-    <div><strong>Descripción:</strong> <span id="prod-descripcion"></span></div>
-    <div><strong>Unidad:</strong> <span id="prod-unidad"></span></div>
-    <div>
-      <label>Cantidad: <input type="number" id="prod-cantidad" min="1" value="1"></label>
+      <div class="d-flex justify-content-center gap-2">
+        <button id="start" class="btn btn-primary">Iniciar cámara</button>
+        <button id="toggle-camera" class="btn btn-warning">🔄 Cambiar cámara</button>
+        <button id="stop-camera" class="btn btn-danger">⏹ Apagar cámara</button>
+      </div>
     </div>
-    <div>
-      <label>Precio: <input type="number" id="prod-precio" min="0" step="0.01" value="0.00"></label>
+
+    <div id="output" class="alert alert-secondary text-center">Esperando código...</div>
+
+    <!-- Buscador manual -->
+    <div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">🔍 Buscar producto manualmente</h5>
+        <div class="input-group">
+        <input type="text" id="buscar-producto" class="form-control" placeholder="Ingrese código o descripción...">
+        <button id="buscar-btn" class="btn btn-success">Buscar</button>
+        </div>
+        <ul id="sugerencias" class="list-group mt-2"></ul>
     </div>
-    <button id="agregar-btn">➕ Agregar a lista</button>
-  </div>
+    </div>
 
-  <h3>Lista en memoria</h3>
-  <table id="lista-tabla">
-    <thead>
-      <tr>
-        <th>Código</th>
-        <th>Descripción</th>
-        <th>Unidad</th>
-        <th>Cantidad</th>
-        <th>Precio</th>
-        <th>Total</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
+    <!-- Detalle del producto -->
+    <div class="producto-card mb-4">
+      <h4 class="mb-3">🧾 Detalle del producto</h4>
+      <div class="row mb-2">
+        <div class="col-md-4"><strong>Código:</strong> <span id="prod-codigo"></span></div>
+        <div class="col-md-4"><strong>Descripción:</strong> <span id="prod-descripcion"></span></div>
+        <div class="col-md-4"><strong>Unidad:</strong> <span id="prod-unidad"></span></div>
+      </div>
 
-  <!-- Librería jsQR -->
+      <div class="row g-3 align-items-center">
+        <div class="col-md-3">
+          <label for="prod-cantidad" class="form-label">Cantidad</label>
+          <input type="number" id="prod-cantidad" class="form-control" min="1" value="1">
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+          <button id="agregar-btn" class="btn btn-primary w-100">➕ Agregar a lista</button>
+        </div>
+      </div>
+    </div>
 
+    <!-- Lista en memoria -->
+    <div class="card">
+    <div class="card-body">
+        <h4>🗂 Lista en memoria</h4>
+        <div class="table-responsive">
+        <table id="lista-tabla" class="table table-striped align-middle">
+            <thead class="table-dark">
+            <tr>
+                <th>Código</th>
+                <th>Descripción</th>
+                <th>Unidad</th>
+                <th>Cantidad</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        </div>
+    </div>
+    </div>
+
+
+  <!-- Librería ZXing -->
   <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.19.1/umd/index.min.js"></script>
-   <script src="script.js"></script>
-  
-
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Script principal -->
+  <script src="script.js"></script>
 </body>
 </html>

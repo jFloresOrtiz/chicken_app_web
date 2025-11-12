@@ -100,29 +100,108 @@ async function consultarInventario2(codigo) {
 // Botón agregar a lista
 agregarBtn.addEventListener("click", () => {
     const codigo = document.getElementById("prod-codigo").textContent;
-    const descripcion = document.getElementById("prod-descripcion").textContent;
-    const unidad = document.getElementById("prod-unidad").textContent;
-    const cantidad = parseFloat(document.getElementById("prod-cantidad").value) || 1;
-    const precio = parseFloat(document.getElementById("prod-precio").value) || 0;
-    const total = (cantidad * precio).toFixed(2);
+  const descripcion = document.getElementById("prod-descripcion").textContent;
+  const unidad = document.getElementById("prod-unidad").textContent;
 
-    if (!codigo) {
-        alert("No hay producto para agregar.");
-        return;
+  if (!codigo) {
+    alert("Primero seleccione un producto");
+    return;
+  }
+
+  const producto = { codigo, descripcion, unidad };
+  agregarProducto(producto);
+});
+
+// Función para agregar producto a la lista
+function agregarProducto(p) {
+  const cantidad = document.getElementById("prod-cantidad").value || 1;
+  const tabla = document.querySelector("#lista-tabla tbody");
+
+  const fila = document.createElement("tr");
+  fila.innerHTML = `
+    <td>${p.codigo}</td>
+    <td>${p.descripcion.trim()}</td>
+    <td>${p.unidad.trim()}</td>
+    <td>${cantidad}</td>
+    <td>
+      <button class="btn btn-danger btn-sm eliminar-btn">🗑 Eliminar</button>
+    </td>
+  `;
+
+  tabla.appendChild(fila);
+
+  // Evento para eliminar la fila
+  fila.querySelector(".eliminar-btn").addEventListener("click", () => {
+    fila.remove();
+  });
+}
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  let productos = [];
+
+  // Cambia esta URL por la de tu API
+  const API_URL = "https://chicken-app-wxx3.onrender.com/api/inventario/all";
+
+  // Cargar productos desde la API al iniciar la página
+  fetch(API_URL)
+    .then(res => res.json())
+    .then(data => {
+      productos = data.data || [];
+      console.log("Productos cargados:", productos.length);
+    })
+    .catch(err => console.error("Error al cargar productos:", err));
+
+  // Elementos del DOM
+  const inputBuscar = document.getElementById("buscar-producto");
+  const listaSugerencias = document.getElementById("sugerencias");
+  const botonBuscar = document.getElementById("buscar-btn");
+
+  // Buscar mientras escribe
+  inputBuscar.addEventListener("input", function() {
+    const valor = this.value.toLowerCase().trim();
+    listaSugerencias.innerHTML = "";
+
+    if (valor.length === 0) return;
+
+    const filtrados = productos.filter(p =>
+      p.codigo.toLowerCase().includes(valor) ||
+      p.descripcion.toLowerCase().includes(valor)
+    );
+
+    filtrados.slice(0, 5).forEach(p => {
+      const li = document.createElement("li");
+      li.classList.add("list-group-item", "list-group-item-action");
+      li.textContent = `${p.codigo} - ${p.descripcion.trim()}`;
+      li.onclick = () => {
+        inputBuscar.value = p.descripcion.trim();
+        listaSugerencias.innerHTML = "";
+        mostrarProducto(p);
+      };
+      listaSugerencias.appendChild(li);
+    });
+  });
+
+  // Evento del botón Buscar
+  botonBuscar.addEventListener("click", () => {
+    const valor = inputBuscar.value.toLowerCase().trim();
+    const encontrado = productos.find(p =>
+      p.codigo.toLowerCase() === valor ||
+      p.descripcion.toLowerCase().includes(valor)
+    );
+
+    if (encontrado) {
+      mostrarProducto(encontrado);
+      listaSugerencias.innerHTML = "";
+    } else {
+      alert("Producto no encontrado");
     }
+  });
 
-    const row = document.createElement("tr");
-    row.innerHTML = `
-        <td>${codigo}</td>
-        <td>${descripcion}</td>
-        <td>${unidad}</td>
-        <td>${cantidad}</td>
-        <td>${precio.toFixed(2)}</td>
-        <td>${total}</td>
-    `;
-    listaTablaBody.appendChild(row);
-
-    // Limpiar campos
-    document.getElementById("prod-cantidad").value = 1;
-    document.getElementById("prod-precio").value = "0.00";
+  // Función para mostrar detalles del producto
+  function mostrarProducto(p) {
+    document.getElementById("prod-codigo").textContent = p.codigo;
+    document.getElementById("prod-descripcion").textContent = p.descripcion.trim();
+    document.getElementById("prod-unidad").textContent = p.unidad.trim();
+  }
 });
