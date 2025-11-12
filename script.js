@@ -155,7 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Elementos del DOM
   const inputBuscar = document.getElementById("buscar-producto");
   const listaSugerencias = document.getElementById("sugerencias");
-  const botonBuscar = document.getElementById("buscar-btn");
+  const botonLimpiar = document.getElementById("limpiar-btn");
 
   // Buscar mientras escribe
   inputBuscar.addEventListener("input", function() {
@@ -183,20 +183,17 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Evento del botón Buscar
-  botonBuscar.addEventListener("click", () => {
-    const valor = inputBuscar.value.toLowerCase().trim();
-    const encontrado = productos.find(p =>
-      p.codigo.toLowerCase() === valor ||
-      p.descripcion.toLowerCase().includes(valor)
-    );
+botonLimpiar.addEventListener("click", () => {
+  inputBuscar.value = "";        // Limpia el campo de texto
+  listaSugerencias.innerHTML = ""; // Limpia la lista de sugerencias (opcional)
+  inputBuscar.focus();           // Devuelve el foco al textbox
 
-    if (encontrado) {
-      mostrarProducto(encontrado);
-      listaSugerencias.innerHTML = "";
-    } else {
-      alert("Producto no encontrado");
-    }
-  });
+      document.getElementById("prod-codigo").textContent = "";
+    document.getElementById("prod-descripcion").textContent = "";
+    document.getElementById("prod-unidad").textContent = "";
+    document.getElementById("prod-cantidad").value = 1;
+});
+
 
   // Función para mostrar detalles del producto
   function mostrarProducto(p) {
